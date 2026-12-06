@@ -1,0 +1,34 @@
+
+services:
+  web:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: autodealer-api
+    ports:
+      - "5001:5000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://autodealer:autodealer_dev@db:5432/autodealer
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: autodealer-db
+    environment:
+      POSTGRES_USER: autodealer
+      POSTGRES_PASSWORD: autodealer_dev
+      POSTGRES_DB: autodealer
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autodealer -d autodealer"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
