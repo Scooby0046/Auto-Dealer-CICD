@@ -8,7 +8,7 @@ services:
     ports:
       - "5001:5000"
     environment:
-      DATABASE_URL: postgresql+psycopg://autodealer:autodealer_dev@db:5432/autodealer
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     depends_on:
       db:
         condition: service_healthy
@@ -18,13 +18,13 @@ services:
     image: postgres:16-alpine
     container_name: autodealer-db
     environment:
-      POSTGRES_USER: autodealer
-      POSTGRES_PASSWORD: autodealer_dev
-      POSTGRES_DB: autodealer
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U autodealer -d autodealer"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
